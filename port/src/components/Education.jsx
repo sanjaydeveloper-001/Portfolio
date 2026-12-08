@@ -51,10 +51,10 @@ export default function Education({ items = [], profile }) {
             Education<span style={{ color: "var(--accent)" }}>.</span>
           </h2>
         </div>
-        {profile?.cvLink && (
+        {(profile?.cvFileUrl || profile?.cvLink) && (
           <a
             className="btn btn-accent reveal d2"
-            href={profile.cvLink}
+            href={profile.cvFileUrl || profile.cvLink}
             target="_blank"
             rel="noopener noreferrer"
           >

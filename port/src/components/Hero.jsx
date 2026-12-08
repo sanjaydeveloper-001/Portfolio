@@ -117,8 +117,8 @@ export default function Hero({ profile }) {
               >
                 My Works →
               </button>
-              {profile?.cvLink && (
-                <a className="btn btn-accent" href={profile.cvLink} target="_blank" rel="noopener noreferrer">
+              {(profile?.cvFileUrl || profile?.cvLink) && (
+                <a className="btn btn-accent" href={profile.cvFileUrl || profile.cvLink} target="_blank" rel="noopener noreferrer">
                   Download CV
                 </a>
               )}

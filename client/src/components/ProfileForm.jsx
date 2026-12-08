@@ -25,10 +25,16 @@ const defaultProfile = {
   social: [],
 };
 
+const maxCvSize = 10 * 1024 * 1024;
+const allowedCvExtensions = ['pdf', 'doc', 'docx'];
+
 const ProfileForm = () => {
   const [profile, setProfile] = useState(defaultProfile);
   const [photoFile, setPhotoFile] = useState(null);
   const [photoPreview, setPhotoPreview] = useState('');
+  const [cvFile, setCvFile] = useState(null);
+  const [uploadedCv, setUploadedCv] = useState(null);
+  const [cvFileUrl, setCvFileUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { toasts, toast } = useToast();
 
@@ -49,6 +55,8 @@ const ProfileForm = () => {
           contact:      Array.isArray(d.contact) ? d.contact : [],
           social:       Array.isArray(d.social)  ? d.social  : [],
         });
+        setUploadedCv(d.cvFile || null);
+        setCvFileUrl(d.cvFileUrl || '');
       })
       .catch(() => {});
   }, []);
@@ -59,6 +67,29 @@ const ProfileForm = () => {
     setPhotoFile(file);
     setPhotoPreview(url || '');
     if (file) setProfile(p => ({ ...p, profilePhoto: '' }));
+  };
+
+  const handleCvSelect = (e) => {
+    const file = e.target.files[0];
+    if (!file) {
+      setCvFile(null);
+      return;
+    }
+
+    const extension = file.name.split('.').pop().toLowerCase();
+    if (!allowedCvExtensions.includes(extension)) {
+      setCvFile(null);
+      toast.error('Choose a PDF, DOC, or DOCX file.');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > maxCvSize) {
+      setCvFile(null);
+      toast.error('CV files must be 10 MB or smaller.');
+      e.target.value = '';
+      return;
+    }
+    setCvFile(file);
   };
 
   const handleContactChange = (i, f, v) => {
@@ -95,6 +126,14 @@ const ProfileForm = () => {
     e.preventDefault();
     setSubmitting(true);
     try {
+      if (cvFile) {
+        const fd = new FormData();
+        fd.append('cv', cvFile);
+        const { data } = await API.put('/profile/cv', fd);
+        setUploadedCv(data.cvFile);
+        setCvFileUrl(data.cvFileUrl);
+        setCvFile(null);
+      }
       let profilePhoto = profile.profilePhoto;
       if (photoFile) {
         const fd = new FormData();
@@ -106,6 +145,21 @@ const ProfileForm = () => {
       toast.success('Profile saved successfully!');
     } catch {
       toast.error('Failed to save profile. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleRemoveCv = async () => {
+    setSubmitting(true);
+    try {
+      await API.delete('/profile/cv');
+      setUploadedCv(null);
+      setCvFileUrl('');
+      setCvFile(null);
+      toast.success('Uploaded CV removed.');
+    } catch {
+      toast.error('Failed to remove the uploaded CV. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -179,6 +233,27 @@ const ProfileForm = () => {
             <div className="form-group" style={{ gridColumn: '1 / -1' }}>
               <label className="form-label">CV / Resume Link</label>
               <input name="cvLink" value={profile.cvLink} onChange={handleChange} placeholder="https://drive.google.com/…" className="form-input" />
+            </div>
+            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+              <label className="form-label" htmlFor="cvFile">Upload CV / Resume (PDF, DOC, DOCX; max 10 MB)</label>
+              <input
+                id="cvFile"
+                type="file"
+                accept=".pdf,.doc,.docx"
+                onChange={handleCvSelect}
+                className="form-input"
+              />
+              {cvFile && <p className="form-label" style={{ marginTop: '6px' }}>Selected: {cvFile.name}</p>}
+              {uploadedCv && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '8px' }}>
+                  <a href={cvFileUrl} target="_blank" rel="noopener noreferrer" className="form-label">
+                    Current file: {uploadedCv.filename}
+                  </a>
+                  <button type="button" onClick={handleRemoveCv} disabled={submitting} className="btn btn-danger btn-sm">
+                    Remove
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

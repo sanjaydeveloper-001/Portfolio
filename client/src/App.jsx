@@ -252,8 +252,8 @@ const Overview = () => {
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                 {profile.phone && <Badge><Phone size={10} style={{ marginRight: 3 }} />{profile.phone}</Badge>}
-                {profile.cvLink && (
-                  <a href={profile.cvLink} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
+                {(profile.cvFileUrl || profile.cvLink) && (
+                  <a href={profile.cvFileUrl || profile.cvLink} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
                     <Badge color="#EFF6FF" textColor="#1D4ED8" borderColor="#BFDBFE">
                       <ExternalLink size={10} style={{ marginRight: 3 }} />View CV
                     </Badge>

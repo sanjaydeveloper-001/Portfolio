@@ -19,3 +19,21 @@ export const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
   fileFilter,
 });
+
+const cvMimeTypes = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+};
+
+export const cvUpload = multer({
+  storage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const extension = file.originalname.toLowerCase().split(".").pop();
+    if (cvMimeTypes[extension] === file.mimetype) {
+      return cb(null, true);
+    }
+    cb(new Error("Only PDF, DOC, or DOCX files are allowed"));
+  },
+});

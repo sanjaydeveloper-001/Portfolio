@@ -24,6 +24,12 @@ const profileSchema = new mongoose.Schema({
   phone: String,
   email: String,
   cvLink: String,
+  cvFile: {
+    data: Buffer,
+    contentType: String,
+    filename: String,
+    size: Number,
+  },
   profilePhoto: String, // <-- new field for profile image URL
   contact: [contactSchema],
   social: [socialSchema],
